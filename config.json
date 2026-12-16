@@ -3,12 +3,12 @@
   "currentAudio": "https://res.cloudinary.com/s4j0x7dk/video/upload/v1794856311/dujnrbqpvsktwkeqe5e0.mp3",
   "normalAudioTitle": "LIVE ON AIR",
   "nowPlaying": "LIVE ON AIR",
-  "title": "KULZZY RADIO LIVE",
-  "status": "LIVE",
+  "title": "AUTOMATIC AUDIO",
+  "status": "AUDIO",
   "liveStreamUrl": "https://kulzzy-radio-icecast.onrender.com/kulzzy.mp3",
   "background": "",
   "volume": 1,
   "playlistMode": false,
   "playMode": "REPEAT",
-  "refresh": 1797431892760
+  "refresh": 1797431901490
 }
