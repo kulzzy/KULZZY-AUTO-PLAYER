@@ -729,7 +729,90 @@ loadConfig();
 
 })();
 </script>
+<script>
+(function () {
+    "use strict";
 
+    const API_URL = "https://kulzzy-stats-api.donshangti2.workers.dev";
+
+    function makeId() {
+        return crypto.randomUUID
+            ? crypto.randomUUID().replace(/-/g, "")
+            : "krn" + Date.now().toString(36) +
+              Math.random().toString(36).slice(2);
+    }
+
+    function getId(storage, key) {
+        let id = storage.getItem(key);
+
+        if (!id) {
+            id = makeId();
+            storage.setItem(key, id);
+        }
+
+        return id;
+    }
+
+    const listenerId = getId(
+        localStorage,
+        "kulzzy_stats_listener_id"
+    );
+
+    const sessionId = getId(
+        sessionStorage,
+        "kulzzy_stats_listener_session"
+    );
+
+    let heartbeat = null;
+
+    async function sendListenerHeartbeat() {
+        try {
+            await fetch(API_URL + "/track/listener", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: listenerId,
+                    session: sessionId
+                }),
+                keepalive: true
+            });
+        } catch (error) {
+            console.warn("Kulzzy listener tracking unavailable.");
+        }
+    }
+
+    function startTracking() {
+        if (heartbeat) return;
+
+        sendListenerHeartbeat();
+        heartbeat = setInterval(sendListenerHeartbeat, 30000);
+    }
+
+    function stopTracking() {
+        if (heartbeat) {
+            clearInterval(heartbeat);
+            heartbeat = null;
+        }
+    }
+
+    ["normalAudio", "liveAudio"].forEach(function (id) {
+        const audio = document.getElementById(id);
+
+        if (!audio) return;
+
+        audio.addEventListener("playing", startTracking);
+        audio.addEventListener("pause", stopTracking);
+        audio.addEventListener("ended", stopTracking);
+        audio.addEventListener("error", stopTracking);
+    });
+
+    window.addEventListener("pagehide", stopTracking);
+
+    console.log("Kulzzy listener statistics connected.");
+})();
+</script>
 <!-- EXTERNAL UNIVERSAL MEDIA CONNECTOR -->
 <script src="./connector.js"></script>
 
